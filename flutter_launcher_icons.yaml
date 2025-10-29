@@ -1,0 +1,12 @@
+flutter_launcher_icons:
+  image_path: "assets/images/app_icon.png"  # Path to your app icon image
+
+  android: true  # Enable Android icon generation
+  android_icon_size: 192  # Recommended Android icon size (default is 192)
+  min_sdk_android: 21  # Minimum SDK version (21 is good for most cases)
+
+  ios: true  # Enable iOS icon generation
+  remove_alpha_ios: true  # Remove alpha from the icon for iOS to avoid transparency
+
+  # No need to specify adaptive icons since you want a solid white background
+  background_color: "#ffffff"  # Set the background color for both Android and iOS (solid white)
