@@ -1,27 +1,34 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:todo/core/di/service_locator.dart';
 import 'package:todo/core/routes/route_generator.dart';
 import 'package:todo/core/routes/routes.dart';
 import 'package:todo/core/shared/app_theme.dart';
 import 'package:todo/core/shared/bloc_observer.dart';
+import 'package:todo/feature/auth/presentation/cubit/auth_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Bloc.observer = AppBlocObserver();
+  await dotenv.load(fileName: ".env");
   await Supabase.initialize(
-    url: 'https://etuncppyuzfgnbxyswxx.supabase.co',
-    anonKey:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0dW5jcHB5dXpmZ25ieHlzd3h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE2NzE4NTEsImV4cCI6MjA3NzI0Nzg1MX0.0GdqAL8XN47C5AEkBeXNu_EXMHNtebTsGySdMCmvAlE',
+    url: '${dotenv.env['SUPABASEURL']}',
+    anonKey: '${dotenv.env['SUPABASEANNONKEY']}',
   );
   configureDependencies();
-  runApp(const ToDoistApp());
+  final prefs = await SharedPreferences.getInstance();
+  final stayLoggedIn = prefs.getBool("stayHome") ?? false;
+  runApp(ToDoistApp(isStayLoggedIn: stayLoggedIn));
 }
 
 class ToDoistApp extends StatelessWidget {
-  const ToDoistApp({super.key});
+  const ToDoistApp({super.key, required this.isStayLoggedIn});
+  final bool isStayLoggedIn;
 
   @override
   Widget build(BuildContext context) {
@@ -29,12 +36,20 @@ class ToDoistApp extends StatelessWidget {
       designSize: const Size(375, 812),
       splitScreenMode: true,
       minTextAdapt: true,
-      child: MaterialApp(
-        initialRoute: Routes.onBoarding,
-        debugShowCheckedModeBanner: false,
-        onGenerateRoute: RouteGenerator.generateRoute,
-        theme: AppTheme.lightTheme,
-      ),
+      ensureScreenSize: true,
+      builder: (context, child) {
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => getIt<AuthCubit>(), lazy: false),
+          ],
+          child: MaterialApp(
+            initialRoute: isStayLoggedIn ? Routes.home : Routes.onBoarding,
+            debugShowCheckedModeBanner: false,
+            onGenerateRoute: RouteGenerator.generateRoute,
+            theme: AppTheme.lightTheme,
+          ),
+        );
+      },
     );
   }
 }

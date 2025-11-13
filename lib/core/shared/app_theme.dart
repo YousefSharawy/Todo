@@ -4,12 +4,11 @@ import 'package:todo/core/resources/color_manager.dart';
 class AppTheme {
   static ThemeData get lightTheme {
     return ThemeData(
-       colorScheme: ColorScheme.fromSeed(
-        seedColor: ColorManager.primary,
-        primary: ColorManager.primary,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: ColorManager.black,
+        primary: ColorManager.black,
       ),
-      primaryColor: ColorManager.primary,
-
+      primaryColor: ColorManager.black,
     );
   }
 }

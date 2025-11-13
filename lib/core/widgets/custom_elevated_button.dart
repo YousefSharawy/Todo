@@ -8,7 +8,7 @@ class CustomElevatedButton extends StatelessWidget {
   final VoidCallback onPressed;
   final Color? backgroundColor;
   final Color? textColor;
-  final String? icon; 
+  final Widget? icon; 
 
   const CustomElevatedButton({
     super.key,
@@ -16,46 +16,41 @@ class CustomElevatedButton extends StatelessWidget {
     required this.onPressed,
     this.backgroundColor,
     this.textColor,
-    this.icon, 
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48.h,
-      width: 310.w,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: backgroundColor,
-          foregroundColor: textColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-            side: BorderSide(color: ColorManager.borderLine),
-          ),
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        backgroundColor: backgroundColor,
+        foregroundColor: textColor,
+        minimumSize: Size.fromHeight(48.h),  // Set height here
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          side: BorderSide(color: ColorManager.borderLine),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Image.asset(
-                icon!,
-                height: 20.h,
-                width: 20.w,
-              ),
-              SizedBox(width: 12.w),
-            ],
-            Text(
-              text,
-              style: TextStyle(
-                fontSize: FontSizeManager.s14,
-                fontWeight: FontWeightManager.medium,
-                fontFamily: 'Roboto',
-              ),
-            ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon != null) ...[
+            icon!, 
+            SizedBox(width: 20.w),
           ],
-        ),
+          Text(
+            text,
+            style: TextStyle(
+              fontFamily: 'Roboto',
+              color: textColor,
+              fontSize: FontSizeManager.s14,
+              fontWeight: FontWeightManager.medium,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
