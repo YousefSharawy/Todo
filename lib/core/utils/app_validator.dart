@@ -6,6 +6,6 @@ class AppValidator {
   }
 
   static bool isPassword(String passwordValue) {
-    return RegExp(r"^.{6,}$").hasMatch(passwordValue);
+    return RegExp(r"^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}").hasMatch(passwordValue);
   }
 }
