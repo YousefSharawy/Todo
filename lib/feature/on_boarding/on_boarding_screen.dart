@@ -26,7 +26,7 @@ class OnBoardingScreen extends StatelessWidget {
               if (state is GoogleLoginSuccess) {
                 UiUtils.hideLoading(context);
                 UiUtils.showMessage("Login Successful");
-                Navigator.of(context).pushNamed(Routes.home);
+                Navigator.of(context).pushNamed(Routes.quote);
               } else if (state is GoogleLoginError) {
                 UiUtils.hideLoading(context);
                 UiUtils.showMessage(state.message);

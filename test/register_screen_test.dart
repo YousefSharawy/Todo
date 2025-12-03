@@ -8,7 +8,7 @@ import 'package:todo/core/widgets/custom_elevated_button.dart';
 import 'package:todo/core/widgets/custom_text_field.dart';
 import 'package:todo/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:todo/feature/auth/presentation/cubit/auth_states.dart';
-import 'package:todo/feature/auth/presentation/presentation/register_screen.dart';
+import 'package:todo/feature/auth/presentation/screens/register_screen.dart';
 
 class MockAuthCubit extends Mock implements AuthCubit {}
 class MockNavigatorObserver extends Mock implements NavigatorObserver {}
