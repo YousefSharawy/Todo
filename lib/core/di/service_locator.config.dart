@@ -37,6 +37,18 @@ import 'package:todo/feature/auth/domain/use_cases/stay_logged_in.dart'
     as _i643;
 import 'package:todo/feature/auth/domain/use_cases/update_user.dart' as _i1064;
 import 'package:todo/feature/auth/presentation/cubit/auth_cubit.dart' as _i472;
+import 'package:todo/feature/quotes/data/repository/quote_impl_local_repository.dart'
+    as _i731;
+import 'package:todo/feature/quotes/data/sources/local/quote_impl_local_data_source.dart'
+    as _i563;
+import 'package:todo/feature/quotes/data/sources/local/quote_lcoal_data_source.dart'
+    as _i668;
+import 'package:todo/feature/quotes/domain/repositories/quote_local_repository.dart'
+    as _i602;
+import 'package:todo/feature/quotes/domain/use_cases/display_random_quote.dart'
+    as _i828;
+import 'package:todo/feature/quotes/representation/cubit/quote_cubit.dart'
+    as _i623;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -45,6 +57,12 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    gh.lazySingleton<_i668.QuoteLcoalDataSource>(
+      () => _i563.QuoteImplLocalDataSource(),
+    );
+    gh.lazySingleton<_i602.QuoteLocalRepository>(
+      () => _i731.QuoteImplLocalRepository(gh<_i668.QuoteLcoalDataSource>()),
+    );
     gh.singleton<_i322.AuthLocalDataSource>(
       () => _i757.AuthLocalImplDataSource(),
     );
@@ -56,6 +74,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.singleton<_i643.StayLoggedIn>(
       () => _i643.StayLoggedIn(gh<_i374.AuthLocalRepository>()),
+    );
+    gh.lazySingleton<_i828.DisplayRandomQuote>(
+      () => _i828.DisplayRandomQuote(gh<_i602.QuoteLocalRepository>()),
+    );
+    gh.lazySingleton<_i623.QuoteCubit>(
+      () => _i623.QuoteCubit(gh<_i828.DisplayRandomQuote>()),
     );
     gh.singleton<_i1059.AuthRemoteRepository>(
       () => _i818.AuthImplRemoteRepository(gh<_i160.AuthRemoteDataSource>()),

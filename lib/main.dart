@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -43,7 +45,11 @@ class ToDoistApp extends StatelessWidget {
             BlocProvider(create: (context) => getIt<AuthCubit>(), lazy: false),
           ],
           child: MaterialApp(
-            initialRoute: isStayLoggedIn ? Routes.home : Routes.onBoarding,
+            onUnknownRoute: (settings) {
+              Future.microtask(() => exit(0));
+              return MaterialPageRoute(builder: (_) => const SizedBox.shrink());
+            },
+            initialRoute: isStayLoggedIn ? Routes.quote : Routes.onBoarding,
             debugShowCheckedModeBanner: false,
             onGenerateRoute: RouteGenerator.generateRoute,
             theme: AppTheme.lightTheme,
