@@ -2,7 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:todo/feature/quotes/domain/enities/quote_enity.dart';
 import 'package:todo/feature/quotes/domain/use_cases/display_random_quote.dart';
-import 'package:todo/feature/quotes/representation/cubit/quote_states.dart';
+import 'package:todo/feature/quotes/presentation/cubit/quote_states.dart';
 
 @lazySingleton
 class QuoteCubit extends Cubit<QuoteStates> {

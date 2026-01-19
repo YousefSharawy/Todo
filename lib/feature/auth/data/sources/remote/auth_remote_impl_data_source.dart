@@ -12,94 +12,155 @@ import 'package:todo/feature/auth/data/sources/remote/auth_remote_data_source.da
 
 @Singleton(as: AuthRemoteDataSource)
 class AuthRemoteImplDataSource implements AuthRemoteDataSource {
-  @override
-  Future<UserModel> login(
-    String email,
-    String password, {
-    bool rememberMe = true,
-  }) async {
-    try {
-      final emailLower = email.toLowerCase().trim();
+ @override
+Future<UserModel> login(
+  String email,
+  String password, {
+  bool rememberMe = true,
+}) async {
+  try {
+    final emailLower = email.toLowerCase().trim();
+
+    // FIRST: Authenticate the user
+    print('Attempting to sign in...');
+    await Supabase.instance.client.auth.signInWithPassword(
+      email: emailLower,
+      password: password,
+    );
+    print('Sign in successful!');
+
+    // Get current user from auth
+    final authUser = Supabase.instance.client.auth.currentUser;
+    print('Auth user: ${authUser?.id}, ${authUser?.email}');
+
+    // AFTER successful auth, fetch or create user profile
+    print('Fetching user from public.users...');
+    var userResponse = await Supabase.instance.client
+        .from('users')
+        .select('id,email,name,provider')
+        .eq('email', emailLower)
+        .maybeSingle();
+    
+    print('User response: $userResponse');
+
+    // If user exists, check provider
+    if (userResponse != null) {
+      final provider = userResponse['provider'] as String?;
+      
+      if (provider == 'google') {
+        await Supabase.instance.client.auth.signOut();
+        throw RemoteException(
+          "This account was created using Google Sign-In. "
+          "Please use 'Continue with Google' to log in.",
+        );
+      }
+    } else {
+      // User doesn't exist in public.users - create it
+      print('User not found in public.users, creating...');
+      
+      if (authUser == null) {
+        throw RemoteException("Authentication succeeded but no user session found");
+      }
 
       try {
-        final userCheck = await Supabase.instance.client
+        print('Inserting user: id=${authUser.id}, email=${authUser.email}');
+        
+        final insertResult = await Supabase.instance.client.from('users').insert({
+          'id': authUser.id,
+          'email': authUser.email,
+          'name': authUser.userMetadata?['name'] ?? 
+                  authUser.email?.split('@')[0] ?? 
+                  'User',
+          'provider': 'email',
+        }).select();
+        
+        print('Insert result: $insertResult');
+        
+        // Fetch the newly created user
+        userResponse = await Supabase.instance.client
             .from('users')
-            .select('provider')
+            .select('id,email,name')
             .eq('email', emailLower)
             .maybeSingle();
-
-        if (userCheck != null) {
-          final provider = userCheck['provider'] as String?;
-
-          if (provider == 'google') {
-            throw RemoteException(
-              "This account was created using Google Sign-In. "
-              "Please use 'Continue with Google' to log in.",
-            );
-          }
-        } else {
-          throw RemoteException(
-            "No account found with this email. Please sign up first.",
-          );
+            
+        print('After insert, fetched user: $userResponse');
+        
+      } catch (insertError) {
+        print('Insert error: $insertError');
+        
+        // If insert fails, try fetching again (maybe trigger fired in the meantime)
+        userResponse = await Supabase.instance.client
+            .from('users')
+            .select('id,email,name')
+            .eq('email', emailLower)
+            .maybeSingle();
+            
+        print('After insert error, fetched user: $userResponse');
+        
+        if (userResponse == null) {
+          throw RemoteException("Failed to create user: $insertError");
         }
-      } on PostgrestException catch (e) {
-        if (e.code != '42703') rethrow;
       }
+    }
 
-      await Supabase.instance.client.auth.signInWithPassword(
-        email: emailLower,
-        password: password,
-      );
-
-      // Fetch user profile
-      final userResponse = await Supabase.instance.client
-          .from('users')
-          .select('id,email,name')
-          .eq('email', emailLower)
-          .single();
-      final userModel = UserModel.fromSupabase(userResponse);
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList('user', [userModel.name, userModel.email]);
-      await prefs.setBool('stayHome', rememberMe);
-      return UserModel.fromSupabase(userResponse);
-    } on AuthException catch (e) {
-      final message = e.message.toLowerCase();
-
-      if (message.contains('invalid login credentials') ||
-          message.contains('invalid email or password')) {
-        throw RemoteException(
-          "Invalid email or password. Please check your credentials.",
-        );
-      }
-
-      if (message.contains('email not confirmed')) {
-        throw RemoteException(
-          "Please verify your email address. Check your inbox for the confirmation link.",
-        );
-      }
-
-      if (message.contains('user not found')) {
-        throw RemoteException("No account found. Please sign up first.");
-      }
-
-      if (e.statusCode == '429') {
-        throw RemoteException(
-          "Too many attempts. Please wait before trying again.",
-        );
-      }
-
+    if (userResponse == null) {
       throw RemoteException(
-        e.message.isNotEmpty ? e.message : "Login failed. Please try again.",
-      );
-    } on RemoteException {
-      rethrow;
-    } catch (e) {
-      throw RemoteException(
-        "Login failed. Please check your internet connection.",
+        "Failed to create or fetch user profile. Auth user ID: ${authUser?.id}"
       );
     }
+
+    final userModel = UserModel.fromSupabase(userResponse);
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('user', [userModel.name, userModel.email]);
+    await prefs.setBool('stayHome', rememberMe);
+    
+    return userModel;
+    
+  } on AuthException catch (e) {
+    final message = e.message.toLowerCase();
+
+    if (message.contains('invalid login credentials') ||
+        message.contains('invalid email or password')) {
+      throw RemoteException(
+        "Invalid email or password. Please check your credentials.",
+      );
+    }
+
+    if (message.contains('email not confirmed')) {
+      throw RemoteException(
+        "Please verify your email address. Check your inbox for the confirmation link.",
+      );
+    }
+
+    if (message.contains('user not found')) {
+      throw RemoteException("No account found. Please sign up first.");
+    }
+
+    if (e.statusCode == '429') {
+      throw RemoteException(
+        "Too many attempts. Please wait before trying again.",
+      );
+    }
+
+    throw RemoteException(
+      e.message.isNotEmpty ? e.message : "Login failed. Please try again.",
+    );
+  } on PostgrestException catch (e) {
+    print('PostgrestException: ${e.code} - ${e.message}');
+    throw RemoteException(
+      "Database error (${e.code}): ${e.message}",
+    );
+  } on RemoteException {
+    rethrow;
+  } catch (e, stackTrace) {
+    print('Unexpected error: $e');
+    print('Stack trace: $stackTrace');
+    throw RemoteException(
+      "Login failed: ${e.toString()}",
+    );
   }
+}
 
   @override
   Future<void> register(String email, String name, String password) async {
@@ -157,7 +218,6 @@ class AuthRemoteImplDataSource implements AuthRemoteDataSource {
         );
       }
 
-      ;
     } on AuthException catch (e) {
       final message = e.message.toLowerCase();
       final code = e.statusCode;

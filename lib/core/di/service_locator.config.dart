@@ -47,8 +47,33 @@ import 'package:todo/feature/quotes/domain/repositories/quote_local_repository.d
     as _i602;
 import 'package:todo/feature/quotes/domain/use_cases/display_random_quote.dart'
     as _i828;
-import 'package:todo/feature/quotes/representation/cubit/quote_cubit.dart'
-    as _i623;
+import 'package:todo/feature/quotes/presentation/cubit/quote_cubit.dart'
+    as _i1027;
+import 'package:todo/feature/tasks/data/repository/task_remote_impl_repository.dart'
+    as _i88;
+import 'package:todo/feature/tasks/data/source/remote/tasks_remote_data_source.dart'
+    as _i211;
+import 'package:todo/feature/tasks/data/source/remote/tasks_remote_impl_data_source.dart'
+    as _i322;
+import 'package:todo/feature/tasks/domain/repository/task_remote_repository.dart'
+    as _i531;
+import 'package:todo/feature/tasks/domain/use_cases/add_task.dart' as _i825;
+import 'package:todo/feature/tasks/domain/use_cases/delete_task.dart' as _i884;
+import 'package:todo/feature/tasks/domain/use_cases/get_all_tasks.dart'
+    as _i580;
+import 'package:todo/feature/tasks/domain/use_cases/get_incomplete_tasks.dart'
+    as _i783;
+import 'package:todo/feature/tasks/domain/use_cases/get_task_by_id.dart'
+    as _i1007;
+import 'package:todo/feature/tasks/domain/use_cases/get_tasks_by_data_status.dart'
+    as _i291;
+import 'package:todo/feature/tasks/domain/use_cases/get_tasks_stream.dart'
+    as _i454;
+import 'package:todo/feature/tasks/domain/use_cases/get_today_incomplete_tasks.dart'
+    as _i163;
+import 'package:todo/feature/tasks/domain/use_cases/update_task.dart' as _i16;
+import 'package:todo/feature/tasks/presentation/cubit/tasks_cubit.dart'
+    as _i279;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -60,29 +85,59 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i668.QuoteLcoalDataSource>(
       () => _i563.QuoteImplLocalDataSource(),
     );
-    gh.lazySingleton<_i602.QuoteLocalRepository>(
-      () => _i731.QuoteImplLocalRepository(gh<_i668.QuoteLcoalDataSource>()),
+    gh.factory<_i211.TasksRemoteDataSource>(
+      () => _i322.TasksRemoteImplDataSource(),
     );
     gh.singleton<_i322.AuthLocalDataSource>(
       () => _i757.AuthLocalImplDataSource(),
     );
+    gh.factory<_i531.TaskRemoteRepository>(
+      () => _i88.TaskRemoteRepositoryImpl(gh<_i211.TasksRemoteDataSource>()),
+    );
     gh.singleton<_i160.AuthRemoteDataSource>(
       () => _i65.AuthRemoteImplDataSource(),
     );
-    gh.singleton<_i374.AuthLocalRepository>(
-      () => _i672.AuthImplLocalRepository(gh<_i322.AuthLocalDataSource>()),
-    );
-    gh.singleton<_i643.StayLoggedIn>(
-      () => _i643.StayLoggedIn(gh<_i374.AuthLocalRepository>()),
+    gh.lazySingleton<_i602.QuoteLocalRepository>(
+      () => _i731.QuoteImplLocalRepository(gh<_i668.QuoteLcoalDataSource>()),
     );
     gh.lazySingleton<_i828.DisplayRandomQuote>(
       () => _i828.DisplayRandomQuote(gh<_i602.QuoteLocalRepository>()),
     );
-    gh.lazySingleton<_i623.QuoteCubit>(
-      () => _i623.QuoteCubit(gh<_i828.DisplayRandomQuote>()),
+    gh.singleton<_i374.AuthLocalRepository>(
+      () => _i672.AuthImplLocalRepository(gh<_i322.AuthLocalDataSource>()),
+    );
+    gh.factory<_i783.GetIncompleteTasks>(
+      () => _i783.GetIncompleteTasks(gh<_i531.TaskRemoteRepository>()),
+    );
+    gh.factory<_i291.GetTasksByDateAndStatus>(
+      () => _i291.GetTasksByDateAndStatus(gh<_i531.TaskRemoteRepository>()),
+    );
+    gh.factory<_i454.GetTasksStream>(
+      () => _i454.GetTasksStream(gh<_i531.TaskRemoteRepository>()),
+    );
+    gh.factory<_i163.GetTodayIncompleteTask>(
+      () => _i163.GetTodayIncompleteTask(gh<_i531.TaskRemoteRepository>()),
+    );
+    gh.lazySingleton<_i1027.QuoteCubit>(
+      () => _i1027.QuoteCubit(gh<_i828.DisplayRandomQuote>()),
     );
     gh.singleton<_i1059.AuthRemoteRepository>(
       () => _i818.AuthImplRemoteRepository(gh<_i160.AuthRemoteDataSource>()),
+    );
+    gh.factory<_i825.AddTask>(
+      () => _i825.AddTask(gh<_i531.TaskRemoteRepository>()),
+    );
+    gh.factory<_i884.DeleteTask>(
+      () => _i884.DeleteTask(gh<_i531.TaskRemoteRepository>()),
+    );
+    gh.factory<_i580.GetAllTasks>(
+      () => _i580.GetAllTasks(gh<_i531.TaskRemoteRepository>()),
+    );
+    gh.factory<_i1007.GetTaskById>(
+      () => _i1007.GetTaskById(gh<_i531.TaskRemoteRepository>()),
+    );
+    gh.factory<_i16.UpdateTask>(
+      () => _i16.UpdateTask(gh<_i531.TaskRemoteRepository>()),
     );
     gh.singleton<_i273.GoogleSignIn>(
       () => _i273.GoogleSignIn(gh<_i1059.AuthRemoteRepository>()),
@@ -101,6 +156,22 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.singleton<_i1064.UpdateUser>(
       () => _i1064.UpdateUser(gh<_i1059.AuthRemoteRepository>()),
+    );
+    gh.singleton<_i643.StayLoggedIn>(
+      () => _i643.StayLoggedIn(gh<_i374.AuthLocalRepository>()),
+    );
+    gh.factory<_i279.TasksCubit>(
+      () => _i279.TasksCubit(
+        getAllTasks: gh<_i580.GetAllTasks>(),
+        getTasksStream: gh<_i454.GetTasksStream>(),
+        addTask: gh<_i825.AddTask>(),
+        updateTask: gh<_i16.UpdateTask>(),
+        deleteTask: gh<_i884.DeleteTask>(),
+        getTaskById: gh<_i1007.GetTaskById>(),
+        getTodayIncompleteTasks: gh<_i163.GetTodayIncompleteTask>(),
+        getIncompleteTasks: gh<_i783.GetIncompleteTasks>(),
+        getTasksByDateAndStatus: gh<_i291.GetTasksByDateAndStatus>(),
+      ),
     );
     gh.singleton<_i472.AuthCubit>(
       () => _i472.AuthCubit(

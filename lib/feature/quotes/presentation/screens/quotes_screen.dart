@@ -5,9 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:todo/core/resources/color_manager.dart';
 import 'package:todo/core/routes/routes.dart';
-import 'package:todo/feature/quotes/representation/cubit/quote_cubit.dart';
-import 'package:todo/feature/quotes/representation/cubit/quote_states.dart';
-import 'package:todo/feature/quotes/representation/screens/star_shooting_shower.dart';
+import 'package:todo/feature/quotes/presentation/cubit/quote_cubit.dart';
+import 'package:todo/feature/quotes/presentation/cubit/quote_states.dart';
+import 'package:todo/feature/quotes/presentation/screens/star_shooting_shower.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/resources/font_manager.dart';
 
@@ -91,7 +91,7 @@ class _QuotesScreenState extends State<QuotesScreen> {
                 side: const BorderSide(color: ColorManager.black, width: 1),
               ),
               onPressed: () {
-                Navigator.of(context).pushReplacementNamed(Routes.home);
+                Navigator.of(context).pushReplacementNamed(Routes.navbar);
               },
               child: Text(
                 "Lock in",

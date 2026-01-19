@@ -12,7 +12,7 @@ class OrDivider extends StatelessWidget {
       children: [
         Expanded(
           child: Divider(
-            color: ColorManager.divider,
+            color: ColorManager.haldDivider,
             thickness: 1,
           ),
         ),
@@ -29,7 +29,7 @@ class OrDivider extends StatelessWidget {
         ),
         Expanded(
           child: Divider(
-            color: ColorManager.divider,
+            color: ColorManager.haldDivider,
             thickness: 1,
           ),
         ),

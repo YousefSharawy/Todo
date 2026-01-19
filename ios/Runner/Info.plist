@@ -45,9 +45,11 @@
 		<true/>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
+		
 		<!-- Google Sign In Configuration - iOS Client ID -->
 		<key>GIDClientID</key>
 		<string>592620117627-cp0c78dujlgp37ui5vc5cl6v35dalc20.apps.googleusercontent.com</string>
+		
 		<!-- Google Sign In URL Scheme - Reversed iOS Client ID -->
 		<key>CFBundleURLTypes</key>
 		<array>
@@ -60,9 +62,33 @@
 				</array>
 			</dict>
 		</array>
+		
 		<key>UIStatusBarHidden</key>
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+		
+		<!-- Speech Recognition Permissions -->
+		<key>NSMicrophoneUsageDescription</key>
+		<string>This app needs microphone access to enable voice input for tasks</string>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>This app needs speech recognition to convert your voice to text for task descriptions</string>
+		
+		<!-- Network Permissions -->
+		<key>NSAppTransportSecurity</key>
+		<dict>
+			<key>NSAllowsArbitraryLoads</key>
+			<true/>
+		</dict>
+		
+		<!-- Local Network Permission (iOS 14+) -->
+		<key>NSLocalNetworkUsageDescription</key>
+		<string>This app needs local network access for cloud synchronization</string>
+		
+		<!-- Background Modes (if needed for speech processing) -->
+		<key>UIBackgroundModes</key>
+		<array>
+			<string>audio</string>
+		</array>
 	</dict>
 </plist>

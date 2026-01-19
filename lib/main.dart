@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -13,6 +12,7 @@ import 'package:todo/core/routes/routes.dart';
 import 'package:todo/core/shared/app_theme.dart';
 import 'package:todo/core/shared/bloc_observer.dart';
 import 'package:todo/feature/auth/presentation/cubit/auth_cubit.dart';
+import 'package:todo/feature/tasks/presentation/cubit/tasks_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,13 +43,14 @@ class ToDoistApp extends StatelessWidget {
         return MultiBlocProvider(
           providers: [
             BlocProvider(create: (context) => getIt<AuthCubit>(), lazy: false),
+            BlocProvider(create: (context) => getIt<TasksCubit>(), lazy: false),
           ],
           child: MaterialApp(
             onUnknownRoute: (settings) {
               Future.microtask(() => exit(0));
               return MaterialPageRoute(builder: (_) => const SizedBox.shrink());
             },
-            initialRoute: isStayLoggedIn ? Routes.quote : Routes.onBoarding,
+            initialRoute: isStayLoggedIn ? Routes.navbar : Routes.onBoarding,
             debugShowCheckedModeBanner: false,
             onGenerateRoute: RouteGenerator.generateRoute,
             theme: AppTheme.lightTheme,
