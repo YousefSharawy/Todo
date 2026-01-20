@@ -32,7 +32,11 @@ class LoginScreen extends StatelessWidget {
             if (state is LoginSuccess) {
               UiUtils.hideLoading(context);
               UiUtils.showMessage("Login succss");
-              Navigator.of(context).pushReplacementNamed(Routes.quote);
+              Navigator.pushNamedAndRemoveUntil(
+  context,
+  Routes.quote,
+  (route) => false,
+);
             } else if (state is LoginError) {
               UiUtils.hideLoading(context);
               UiUtils.showMessage(state.message);

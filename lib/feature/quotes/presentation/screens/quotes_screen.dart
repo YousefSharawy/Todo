@@ -91,7 +91,11 @@ class _QuotesScreenState extends State<QuotesScreen> {
                 side: const BorderSide(color: ColorManager.black, width: 1),
               ),
               onPressed: () {
-                Navigator.of(context).pushReplacementNamed(Routes.navbar);
+               Navigator.pushNamedAndRemoveUntil(
+  context,
+  Routes.navbar,
+  (route) => false,
+);
               },
               child: Text(
                 "Lock in",

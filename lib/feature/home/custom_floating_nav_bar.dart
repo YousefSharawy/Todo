@@ -113,23 +113,26 @@ class _CustomFloatingNavBarState extends State<CustomFloatingNavBar>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(context).pushNamed(Routes.addTaskScreen);
-        },
-        hoverColor: ColorManager.transparent,
-        splashColor: ColorManager.transparent,
-        backgroundColor: ColorManager.transparent,
-        elevation: 0,
-        disabledElevation: 0,
-        hoverElevation: 0,
-        child: const CutomFloatingActionButton(),
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: Scaffold(
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            Navigator.of(context).pushNamed(Routes.addTaskScreen);
+          },
+          hoverColor: ColorManager.transparent,
+          splashColor: ColorManager.transparent,
+          backgroundColor: ColorManager.transparent,
+          elevation: 0,
+          disabledElevation: 0,
+          hoverElevation: 0,
+          child: const CutomFloatingActionButton(),
+        ),
+        backgroundColor: ColorManager.background,
+        extendBody: true,
+        bottomNavigationBar: _buildNavBar(),
+        body: _buildAnimatedBody(),
       ),
-      backgroundColor: ColorManager.background,
-      extendBody: true,
-      bottomNavigationBar: _buildNavBar(),
-      body: _buildAnimatedBody(),
     );
   }
 
