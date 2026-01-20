@@ -19,7 +19,7 @@ class CustomTaskStatusContainer extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          isCompleted ? "Completed" : "On Progress",
+          isCompleted ? "Completed" : "In Progress",
           style: TextStyle(
             fontSize: FontSizeManager.s12,
             fontWeight: FontWeightManager.medium,

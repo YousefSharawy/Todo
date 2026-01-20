@@ -7,7 +7,7 @@ import 'package:todo/feature/calendar/screens/calendar_screen.dart';
 import 'package:todo/feature/home/cutom_floating_action_button.dart';
 import 'package:todo/feature/home/home_screen.dart';
 import 'package:todo/feature/home/nav_bar_item.dart';
-import 'package:todo/feature/profile/profile_screen.dart';
+import 'package:todo/feature/settings/presentation/screens/presentation/screens/settings_screen.dart';
 
 class CustomFloatingNavBar extends StatefulWidget {
   CustomFloatingNavBar({super.key});
@@ -26,7 +26,7 @@ class _CustomFloatingNavBarState extends State<CustomFloatingNavBar> {
   final List<Widget> _screens = [
     HomeScreen(),
     CalendarScreen(),
-    ProfileScreen(),
+    SettingsScreen(),
   ];
   int selectedIndex = 0;
 

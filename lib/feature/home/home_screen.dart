@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -24,7 +25,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _initializeTasks();
+  //   Supabase.instance.client.auth.onAuthStateChange.listen((event) async {
+  // if (event.event == AuthChangeEvent.signedIn) {
+  //   await FirebaseMessaging.instance.requestPermission();
+  //   final fcmToken = await FirebaseMessaging.instance.getToken();
+  //   print(fcmToken);
   }
+// });
+
+  // }
 
   void _initializeTasks() {
     final userId = Supabase.instance.client.auth.currentUser?.id ?? '';
